@@ -22,6 +22,9 @@ function [x, F] = parabolic(fun, x0, s, option)
 eps = option.accuracy;          % required accuracy in the step length t
 maxIter = option.max;           % safety limit on the number of iterations
 
+% Value at the starting point (t = 0). The answer must never be worse.
+f0 = opt_obj(fun, x0, s, 0, option);
+
 % Step 1: bracket the minimum with the lecture routine, so that the
 % minimum lies somewhere in [a, b].
 [a, b] = interval(fun, x0, s, option);
@@ -31,6 +34,12 @@ c = a + 0.382 * (b - a);
 fa = opt_obj(fun, x0, s, a, option);
 fb = opt_obj(fun, x0, s, b, option);
 fc = opt_obj(fun, x0, s, c, option);
+% interval.m searches outwards from t = 0, so t = 0 is often inside the
+% bracket; if it is lower than the golden point, use it as the middle point
+if a < 0 && b > 0 && f0 < fc
+    c = 0;
+    fc = f0;
+end
 
 % Make sure c is the lowest of the three points. If an end point is lower,
 % the minimum is next to that end, so move c towards it (golden steps).
@@ -113,7 +122,12 @@ for iter = 1:maxIter
     end
 end
 
-% Step 4: the best point found is c
+% Step 4: the best point found is c, unless the start point was better
+% (possible when the minimum sits exactly on a kink at t = 0, e.g. on a
+% bound constraint): then stay where we are
+if f0 < fc
+    c = 0;
+end
 x = x0 + c * s;
 F = opt_obj(fun, x, s, 0, option);
 end

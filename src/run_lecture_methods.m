@@ -1,18 +1,16 @@
-function results = run_lecture_methods(fun, starts, baseOption, Truss, lim, label)
+function results = run_lecture_methods(fun, starts, startLabels, baseOption, Truss, lim, label)
 % RUN_LECTURE_METHODS  Run the lecture nD optimisers (and powell) from
 % every starting point and verify each answer with the FEA.
 %
 % Inputs
 %   fun        : problem in lecture format (surrogate or direct FEA)
 %   starts     : k x 10 starting points, one per row
+%   startLabels: k names for the starting points (for the tables)
 %   baseOption : option struct (accuracy, wf, wg, max ...)
 %   Truss, lim : truss data and limits (for FEA verification)
 %   label      : text describing the problem (e.g. 'global surrogate')
 % Output
-%   results : struct array, one entry per (method, start) with fields
-%             method, start, A, P (penalised objective), Wpred (weight the
-%             optimiser believes), calls, time, verify (from verify_design),
-%             hist (convergence history), problem
+%   results : struct array, one entry per (method, start); see make_result
 
 global num_called
 % {name, nD function, 1D method (or empty), option.max}
@@ -47,23 +45,13 @@ for k = 1:size(starts, 1)
         [x, P] = runs{r, 2}(tracked, x0, option);
         t = toc;
         hist = track_stop();
-        [F, G] = fun(x);
-
-        i = numel(results) + 1;
-        results(i).method = runs{r, 1};
-        results(i).problem = label;
-        results(i).start = x0;
-        results(i).A = x;
-        results(i).P = P;
-        results(i).Wpred = F * 1000;
-        results(i).gmaxPred = max(G);
-        results(i).calls = num_called;
-        results(i).time = t;
-        results(i).verify = verify_design(x, Truss, lim);
-        results(i).hist = hist;
-        fprintf('  %-28s start %5.1f: W_pred %8.1f  W_FEA %8.1f  viol %6.3f  calls %6d  %.1fs\n', ...
-                runs{r, 1}, x0(1), results(i).Wpred, results(i).verify.W, ...
-                results(i).verify.maxViol, num_called, t);
+        one = make_result(runs{r, 1}, label, x0, startLabels{k}, x, P, fun, ...
+                          num_called, t, hist, Truss, lim, '');
+        if isempty(results)
+            results = one;
+        else
+            results(end + 1) = one;
+        end
     end
 end
 end

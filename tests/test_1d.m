@@ -20,4 +20,11 @@ print_1d_table(res2);
 assert(res2(1).error < 1e-3, 'parabolic inaccurate on truss line');
 assert(res2(1).calls < res2(2).calls, 'parabolic should need fewer calls than golden');
 
+% ---- problem 3: minimum exactly on a kink at the start point ----
+% The answer must never be worse than the starting point.
+opt3.accuracy = 1e-4;
+opt3 = opt_init_option(opt3, @kink_fun, 0);
+[x3, F3] = parabolic(@kink_fun, 0, 1, opt3);
+assert(F3 <= 1e-12, 'parabolic moved away from a minimum at the start point');
+
 fprintf('test_1d: all checks passed\n');

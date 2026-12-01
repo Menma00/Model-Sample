@@ -120,6 +120,12 @@ for i = 1:numel(O.all)
 end
 write_csv(fullfile(resultsDir, 'optimisation_comparison.csv'), {'run', 'W_predicted', 'W_FEA', ...
           'stress_ratio', 'disp_ratio', 'feasible', 'calls', 'time_s', 'dW_percent', 'area_distance'}, rows);
+areas = zeros(numel(O.all), 11);
+for i = 1:numel(O.all)
+    areas(i, :) = [i, O.all(i).A];
+end
+write_csv(fullfile(resultsDir, 'optimisation_areas.csv'), {'run', 'A1', 'A2', 'A3', 'A4', 'A5', ...
+          'A6', 'A7', 'A8', 'A9', 'A10'}, areas);
 fid = fopen(fullfile(resultsDir, 'optimisation_runs_key.csv'), 'w');
 fprintf(fid, 'run,problem,method,start\n');
 for i = 1:numel(O.all)

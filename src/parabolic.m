@@ -34,12 +34,6 @@ c = a + 0.382 * (b - a);
 fa = opt_obj(fun, x0, s, a, option);
 fb = opt_obj(fun, x0, s, b, option);
 fc = opt_obj(fun, x0, s, c, option);
-% interval.m searches outwards from t = 0, so t = 0 is often inside the
-% bracket; if it is lower than the golden point, use it as the middle point
-if a < 0 && b > 0 && f0 < fc
-    c = 0;
-    fc = f0;
-end
 
 % Make sure c is the lowest of the three points. If an end point is lower,
 % the minimum is next to that end, so move c towards it (golden steps).
@@ -74,10 +68,14 @@ for iter = 1:maxIter
     if forceGolden == 0 && curvature > 0 && abs(den) > 1e-300
         u = c - 0.5 * num / den;        % vertex (lowest point) of the parabola
         if u > a && u < b               % accept it only inside the bracket
-            if abs(u - c) < eps
-                % The parabola says the minimum is within eps of c, which
-                % is already our best point: converged.
-                break;
+            if abs(u - c) < eps / 2
+                % the vertex is (almost) the point we already have; move it
+                % eps/2 towards the larger part so the bracket still shrinks
+                if (b - c) > (c - a)
+                    u = c + eps / 2;
+                else
+                    u = c - eps / 2;
+                end
             end
             useGolden = 0;
         end

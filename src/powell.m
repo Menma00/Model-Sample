@@ -15,7 +15,9 @@ function [x, F] = powell(fun, x0, option)
 % One cycle: do a line search along each of the n directions in turn,
 % then along the overall move d made in that cycle. d replaces the oldest
 % direction. For a quadratic function the directions become conjugate and
-% the method converges in about n cycles.
+% the method converges in about n cycles. If a cycle makes no progress the
+% directions are reset to the coordinate axes; the method stops only when
+% a cycle along the coordinate axes also makes no progress.
 
 option = opt_init_option(option, fun, x0);
 opt1 = option.one;                   % 1D method used for line searches
@@ -34,7 +36,13 @@ for cycle = 1:option.max
     end
     d = x - xStart;                  % overall move in this cycle
     if norm(d) < eps
-        break;                       % no further progress: converged
+        if isequal(S, eye(n))
+            break;                   % even the coordinate directions fail: converged
+        end
+        % the direction set may have become (nearly) dependent and blind to
+        % some directions: restart from the coordinate directions
+        S = eye(n);
+        continue;
     end
     % new direction: the overall move; it replaces the oldest direction
     S = [S(2:n, :); d / norm(d)];

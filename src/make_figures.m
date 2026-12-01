@@ -11,7 +11,8 @@ hold on;
 for e = 1:size(Truss.Elements, 1)
     n = Truss.Elements(e, :);
     plot(Truss.Nodes(n, 1), Truss.Nodes(n, 2), 'b-', 'linewidth', 1.5);
-    text(mean(Truss.Nodes(n, 1)) + 6, mean(Truss.Nodes(n, 2)) + 10, sprintf('%d', e), 'color', 'b');
+    xy = Truss.Nodes(n(1), :) + 0.3 * (Truss.Nodes(n(2), :) - Truss.Nodes(n(1), :));   % 30% along the bar
+    text(xy(1) + 6, xy(2) + 10, sprintf('%d', e), 'color', 'b');
 end
 plot(Truss.Nodes(:, 1), Truss.Nodes(:, 2), 'ko', 'markerfacecolor', 'w', 'markersize', 6);
 for i = 1:size(Truss.Nodes, 1)
@@ -67,15 +68,15 @@ figs(end + 1, :) = {'fig03_doe_scatter.png', 'Pairwise scatter of sampled areas 
 
 % ---- 4. predicted vs actual on the validation set: 1/A vs A ----
 fig = new_figure(7, 6);
-groups = {1:10, 'stress', 'psi'; 11:18, 'displacement', 'in'};
+groups = {1:10, 'stress', 'ksi', 1e-3; 11:18, 'displacement', 'in', 1};   % stress plotted in ksi
 cols = [1, 3];                     % variants: 1/A order 2 and A order 2
 for g = 1:2
     idx = groups{g, 1};
     for c = 1:2
         v = cols(c);
         Yhat = predict_model(M.models{v}, M.Av);
-        act = M.Yv(:, idx);
-        pre = Yhat(:, idx);
+        act = M.Yv(:, idx) * groups{g, 4};
+        pre = Yhat(:, idx) * groups{g, 4};
         subplot(2, 2, (g - 1) * 2 + c);
         plot(act(:), pre(:), '.', 'markersize', 4);
         hold on;

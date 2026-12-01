@@ -12,7 +12,9 @@ for e = 1:size(Truss.Elements, 1)
     k = 1 + round(255 * min(max(ratio(e), 0), 1));
     lw = 0.5 + 7 * A(e) / max(A);
     plot(x, y, '-', 'color', cmap(k, :), 'linewidth', lw);
-    text(mean(x) + 8, mean(y) + 12, sprintf('%d: %.2f', e, A(e)), 'fontsize', 7);
+    % label 30% of the way along the bar so crossing diagonals do not overlap
+    text(x(1) + 0.3 * (x(2) - x(1)) + 8, y(1) + 0.3 * (y(2) - y(1)) + 12, ...
+         sprintf('%d: %.2f', e, A(e)), 'fontsize', 7);
 end
 plot(Truss.Nodes(:, 1), Truss.Nodes(:, 2), 'ko', 'markerfacecolor', 'k', 'markersize', 3);
 colormap(jet(256));

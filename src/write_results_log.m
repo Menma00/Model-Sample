@@ -116,6 +116,14 @@ for i = 1:numel(O.all)
             100 * (R.verify.W - O.ref.verify.W) / O.ref.verify.W, norm(R.A - O.ref.A), R.note);
 end
 
+fprintf(fid, '\n### 4.8b Final areas of every optimisation run (in^2)\n\n| Problem | Method | Start | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n');
+for i = 1:numel(O.all)
+    R = O.all(i);
+    fprintf(fid, '| %s | %s | %s |', R.problem, R.method, R.startLabel);
+    fprintf(fid, ' %.3g |', R.A);
+    fprintf(fid, '\n');
+end
+
 fprintf(fid, '\n### 4.9 Optimal areas (in^2)\n\n| Bar | Global surrogate optimum | Refined surrogate optimum | Direct FEA optimum |\n|---|---|---|---|\n');
 for e = 1:10
     fprintf(fid, '| %d | %.3f | %.3f | %.3f |\n', e, O.refineStart(e), O.rounds(end).A(e), O.ref.A(e));
@@ -132,7 +140,7 @@ fprintf(fid, '## 5. Figures (results/, 300 dpi PNG)\n\n| File | What it shows |\
 for k = 1:size(figs, 1)
     fprintf(fid, '| `%s` | %s |\n', figs{k, 1}, figs{k, 2});
 end
-fprintf(fid, '\nCSV files: `doe_train.csv`, `doe_validation.csv`, `regression_comparison.csv` (variant 1 = 1/A order 2, 2 = 1/A order 1, 3 = A order 2, 4 = A order 1), `onedim_benchmark.csv` (method 1 = parabolic, 2 = golden, 3 = halfinterval, 4 = newton1), `refinement_rounds.csv`, `penalty_sensitivity.csv`, `optimisation_comparison.csv` with `optimisation_runs_key.csv`.\n\n');
+fprintf(fid, '\nCSV files: `doe_train.csv`, `doe_validation.csv`, `regression_comparison.csv` (variant 1 = 1/A order 2, 2 = 1/A order 1, 3 = A order 2, 4 = A order 1), `onedim_benchmark.csv` (method 1 = parabolic, 2 = golden, 3 = halfinterval, 4 = newton1), `refinement_rounds.csv`, `penalty_sensitivity.csv`, `optimisation_comparison.csv` and `optimisation_areas.csv` (final areas) with `optimisation_runs_key.csv`.\n\n');
 
 append_file(fid, fullfile(resultsDir, 'notes', 'log_discussion.md'));
 fclose(fid);

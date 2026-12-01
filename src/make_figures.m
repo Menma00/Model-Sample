@@ -95,7 +95,7 @@ figs(end + 1, :) = {'fig04_pred_vs_actual.png', 'Validation set: predicted vs FE
 [worstR2, worst] = min(M.R2val(1, :));
 Yhat = predict_model(M.models{1}, M.Av);
 res = M.Yv(:, worst) - Yhat(:, worst);
-fig = new_figure(6.5, 3);
+fig = new_figure(7, 3.4);
 if worst <= 10
     unit = 'psi';
 else
@@ -117,7 +117,7 @@ save_figure(fig, f('fig05_residuals_worst.png'));
 figs(end + 1, :) = {'fig05_residuals_worst.png', sprintf('Residuals of the worst 1/A quadratic model (%s) on the validation set.', names{worst})};
 
 % ---- 6. 1D convergence: error of best point vs function calls ----
-fig = new_figure(7, 3);
+fig = new_figure(7, 3.4);
 probs = {B.hist1, B.tStar1, 'lecture fun1 (x* = 2)'; B.hist2, B.tStar2, 'truss line search'};
 styles = {'r-o', 'b-s', 'g-^', 'm-d'};
 for p = 1:2
@@ -146,7 +146,7 @@ save_figure(fig, f('fig06_1d_convergence.png'));
 figs(end + 1, :) = {'fig06_1d_convergence.png', '1D methods: error of the best point found vs number of function calls.'};
 
 % ---- 7. nD convergence: best penalised objective vs calls ----
-fig = new_figure(7, 3.2);
+fig = new_figure(7, 3.8);
 sets = {O.resG, 'all 10', 'global surrogate'; O.resD, 'all 10', 'direct FEA'};
 for p = 1:2
     subplot(1, 2, p);
@@ -165,23 +165,23 @@ for p = 1:2
     ylabel('best penalised objective (lb)');
     title(sprintf('%s, start all A = 10', sets{p, 3}));
 end
-legend(leg, 'location', 'southwest', 'fontsize', 6);
+legend(leg, 'location', 'northeast', 'fontsize', 6);
 save_figure(fig, f('fig07_nd_convergence.png'));
 figs(end + 1, :) = {'fig07_nd_convergence.png', 'nD methods: best penalised weight found vs evaluations (global surrogate and direct FEA).'};
 
 % ---- 8. adaptive refinement history ----
-fig = new_figure(6.5, 3);
+fig = new_figure(7, 3.8);
 nr = numel(O.rounds);
 subplot(1, 2, 1);
 plot(1:nr, [O.rounds.Wfea], 'b-o', [1, nr], O.ref.verify.W * [1, 1], 'k--');
 xlabel('refinement round'); ylabel('FEA verified weight (lb)');
-legend({'surrogate optimum', 'direct FEA optimum'}, 'location', 'northeast');
+legend({'surrogate optimum', 'direct FEA optimum'}, 'location', 'southeast');
 subplot(1, 2, 2);
 semilogy(1:nr, max([O.rounds.conError], 1e-5), 'b-o', 1:nr, max([O.rounds.maxViol], 1e-5), 'r-s', [1, nr], [0.02, 0.02], 'k--');
 xlabel('refinement round'); ylabel('fraction of limit');
-legend({'surrogate constraint error', 'FEA constraint violation', '2% target'}, 'location', 'northeast');
+legend({'surrogate constraint error', 'FEA constraint violation', '2% target'}, 'location', 'southwest', 'fontsize', 7);
 save_figure(fig, f('fig08_refinement.png'));
-figs(end + 1, :) = {'fig08_refinement.png', 'Adaptive refinement: FEA verified weight, surrogate error and violation per round.'};
+figs(end + 1, :) = {'fig08_refinement.png', 'Adaptive refinement: FEA verified weight, surrogate error and violation per round (a value of zero is drawn at 1e-5).'};
 
 % ---- 9. optimal designs drawn to scale ----
 fig = new_figure(7, 6);

@@ -15,9 +15,10 @@ n = size(x, 1);
 p = size(model.items, 1);
 basis = ones(n, p + 1);
 for i = 1:n
-    for j = 1:p
-        basis(i, j + 1) = prod(x(i, :) .^ model.items(j, :));
-    end
+    % raise x to the powers of every term at once (p x 10), then multiply
+    % along each row to get the p term values
+    powers = repmat(x(i, :), p, 1) .^ model.items;
+    basis(i, 2:end) = prod(powers, 2)';
 end
 Yhat = basis * model.beta;
 end

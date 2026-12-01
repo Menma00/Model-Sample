@@ -16,7 +16,7 @@ if ~isempty(TRACK) && TRACK.on
         TRACK.F = [TRACK.F; zeros(5000, 1)];
         TRACK.gmax = [TRACK.gmax; zeros(5000, 1)];
     end
-    TRACK.x(TRACK.n, :) = x;
+    TRACK.x(TRACK.n, :) = x(1:size(TRACK.x, 2));   % simplex appends F to x
     TRACK.F(TRACK.n) = F(1);
     TRACK.gmax(TRACK.n) = max(G);
     TRACK.P(TRACK.n) = penalty_value(F, G, H, TRACK.wf, TRACK.wg, TRACK.wh);

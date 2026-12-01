@@ -16,5 +16,11 @@ addpath(fullfile(root, 'src'));
 addpath(fullfile(root, 'tests'));
 if exist('OCTAVE_VERSION', 'builtin')
     addpath(fullfile(root, 'compat'));
+    % With no screen (e.g. a cloud test machine) Octave can only draw
+    % figures through gnuplot
+    if isempty(getenv('DISPLAY')) && any(strcmp(available_graphics_toolkits(), 'gnuplot'))
+        warning('off', 'Octave:gnuplot-graphics');
+        graphics_toolkit('gnuplot');
+    end
 end
 end

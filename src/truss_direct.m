@@ -12,6 +12,9 @@ function [F, G, H] = truss_direct(A, Truss, lim)
 % Penalty methods may try areas outside the bounds (even negative ones).
 % The FEA is then run at the nearest in-bound design so it stays finite,
 % while the bound constraints in G penalise the move.
+% lecture/simplex.m passes each vertex with its objective value appended
+% as an extra last entry, so keep only the 10 areas
+A = A(1:10);
 Aeval = min(max(A, lim.Amin), lim.Amax);
 Truss.A = Aeval;
 [W, stress, u] = fea_full(Truss);

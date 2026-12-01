@@ -16,6 +16,9 @@ function [F, G, H] = truss_surrogate(A, model, Truss, lim)
 %
 % The surrogate is only evaluated inside the bounds (the polynomial in 1/A
 % is meaningless for A <= 0); bound violations are penalised through G.
+% lecture/simplex.m passes each vertex with its objective value appended
+% as an extra last entry, so keep only the 10 areas
+A = A(1:10);
 Aeval = min(max(A, lim.Amin), lim.Amax);
 yhat = predict_model(model, Aeval);
 F = truss_weight(A, Truss) / 1000;

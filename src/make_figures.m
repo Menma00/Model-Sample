@@ -1,11 +1,34 @@
 function figs = make_figures(Truss, lim, M, B, O, resultsDir)
 % MAKE_FIGURES  Produce every figure for the report (300 dpi PNG).
+% Each figure is drawn by its own local function. If one fails (for
+% example a plotting option a MATLAB-compatible runtime does not
+% support) it is skipped with a printed note and the rest still run.
 % Output: figs, n x 2 cell array {file name, one line description}.
-figs = {};
-f = @(name) fullfile(resultsDir, name);
-names = output_names();
+S.Truss = Truss;
+S.lim = lim;
+S.M = M;
+S.B = B;
+S.O = O;
+S.f = @(name) fullfile(resultsDir, name);
+S.names = output_names();
 
-% ---- 1. truss geometry ----
+makers = {@fig01_geometry, @fig02_doe_histograms, @fig03_doe_scatter, @fig04_pred_vs_actual, @fig05_residuals, ...
+          @fig06_convergence_1d, @fig07_convergence_nd, @fig08_refinement, @fig09_optimal_truss, @fig10_area_comparison};
+figs = {};
+for k = 1:numel(makers)
+    try
+        figs(end + 1, :) = makers{k}(S);
+    catch err
+        fprintf('  NOTE: figure %d skipped: %s\n', k, err.message);
+        close('all');
+    end
+end
+end
+
+% ---------------------------------------------------------------------------
+function entry = fig01_geometry(S)
+% 1. truss geometry
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(6.5, 3.6);
 hold on;
 for e = 1:size(Truss.Elements, 1)
@@ -32,9 +55,13 @@ xlabel('x (in)'); ylabel('y (in)');
 title('10 bar truss: node (N) and bar numbers, loads; nodes 5 and 6 pinned');
 box on;
 save_figure(fig, f('fig01_truss_geometry.png'));
-figs(end + 1, :) = {'fig01_truss_geometry.png', 'Truss geometry with node and bar numbers, supports and applied loads.'};
+entry = {'fig01_truss_geometry.png', 'Truss geometry with node and bar numbers, supports and applied loads.'};
+end
 
-% ---- 2. DoE coverage: histogram of log10(A) per variable ----
+% ---------------------------------------------------------------------------
+function entry = fig02_doe_histograms(S)
+% 2. DoE coverage: histogram of log10(A) per variable
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 3.6);
 edges = linspace(log10(lim.Amin), log10(lim.Amax), 11);
 for j = 1:10
@@ -50,9 +77,13 @@ for j = 1:10
 end
 legend({'training (300)', 'validation (100)'}, 'location', 'northoutside');
 save_figure(fig, f('fig02_doe_histograms.png'));
-figs(end + 1, :) = {'fig02_doe_histograms.png', 'Latin hypercube coverage: samples per log-area slice for every bar (training and validation).'};
+entry = {'fig02_doe_histograms.png', 'Latin hypercube coverage: samples per log-area slice for every bar (training and validation).'};
+end
 
-% ---- 3. DoE coverage: pairwise scatter ----
+% ---------------------------------------------------------------------------
+function entry = fig03_doe_scatter(S)
+% 3. DoE coverage: pairwise scatter
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 2.6);
 pairs = [1, 2; 3, 4; 5, 6];
 for p = 1:3
@@ -64,9 +95,13 @@ for p = 1:3
 end
 legend({'training', 'validation'}, 'location', 'southeast');
 save_figure(fig, f('fig03_doe_scatter.png'));
-figs(end + 1, :) = {'fig03_doe_scatter.png', 'Pairwise scatter of sampled areas (log axes) showing space filling design.'};
+entry = {'fig03_doe_scatter.png', 'Pairwise scatter of sampled areas (log axes) showing space filling design.'};
+end
 
-% ---- 4. predicted vs actual on the validation set: 1/A vs A ----
+% ---------------------------------------------------------------------------
+function entry = fig04_pred_vs_actual(S)
+% 4. predicted vs actual on the validation set: 1/A vs A
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 6);
 groups = {1:10, 'stress', 'ksi', 1e-3; 11:18, 'displacement', 'in', 1};   % stress plotted in ksi
 cols = [1, 3];                     % variants: 1/A order 2 and A order 2
@@ -89,9 +124,13 @@ for g = 1:2
     end
 end
 save_figure(fig, f('fig04_pred_vs_actual.png'));
-figs(end + 1, :) = {'fig04_pred_vs_actual.png', 'Validation set: predicted vs FEA stress and displacement, quadratic in 1/A (left) vs quadratic in A (right).'};
+entry = {'fig04_pred_vs_actual.png', 'Validation set: predicted vs FEA stress and displacement, quadratic in 1/A (left) vs quadratic in A (right).'};
+end
 
-% ---- 5. residuals of the worst 1/A order 2 model ----
+% ---------------------------------------------------------------------------
+function entry = fig05_residuals(S)
+% 5. residuals of the worst 1/A order 2 model
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 [worstR2, worst] = min(M.R2val(1, :));
 Yhat = predict_model(M.models{1}, M.Av);
 res = M.Yv(:, worst) - Yhat(:, worst);
@@ -114,9 +153,13 @@ xlabel('smallest bar area in the design (in^2)');
 ylabel(sprintf('residual (%s)', unit));
 title('residual vs smallest area');
 save_figure(fig, f('fig05_residuals_worst.png'));
-figs(end + 1, :) = {'fig05_residuals_worst.png', sprintf('Residuals of the worst 1/A quadratic model (%s) on the validation set.', names{worst})};
+entry = {'fig05_residuals_worst.png', sprintf('Residuals of the worst 1/A quadratic model (%s) on the validation set.', names{worst})};
+end
 
-% ---- 6. 1D convergence: error of best point vs function calls ----
+% ---------------------------------------------------------------------------
+function entry = fig06_convergence_1d(S)
+% 6. 1D convergence: error of best point vs function calls
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 3.4);
 probs = {B.hist1, B.tStar1, 'lecture fun1 (x* = 2)'; B.hist2, B.tStar2, 'truss line search'};
 styles = {'r-o', 'b-s', 'g-^', 'm-d'};
@@ -126,7 +169,7 @@ for p = 1:2
     for k = 1:4
         err = zeros(numel(H{k}.P), 1);
         bestP = inf;
-        bestT = NaN;
+        bestT = nan;
         for i = 1:numel(H{k}.P)
             if H{k}.P(i) < bestP
                 bestP = H{k}.P(i);
@@ -143,9 +186,13 @@ for p = 1:2
 end
 legend({B.res1.name}, 'location', 'northeast');
 save_figure(fig, f('fig06_1d_convergence.png'));
-figs(end + 1, :) = {'fig06_1d_convergence.png', '1D methods: error of the best point found vs number of function calls.'};
+entry = {'fig06_1d_convergence.png', '1D methods: error of the best point found vs number of function calls.'};
+end
 
-% ---- 7. nD convergence: best penalised objective vs calls ----
+% ---------------------------------------------------------------------------
+function entry = fig07_convergence_nd(S)
+% 7. nD convergence: best penalised objective vs calls
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 3.8);
 sets = {O.resG, 'all 10', 'global surrogate'; O.resD, 'all 10', 'direct FEA'};
 for p = 1:2
@@ -167,9 +214,13 @@ for p = 1:2
 end
 legend(leg, 'location', 'northeast', 'fontsize', 6);
 save_figure(fig, f('fig07_nd_convergence.png'));
-figs(end + 1, :) = {'fig07_nd_convergence.png', 'nD methods: best penalised weight found vs evaluations (global surrogate and direct FEA).'};
+entry = {'fig07_nd_convergence.png', 'nD methods: best penalised weight found vs evaluations (global surrogate and direct FEA).'};
+end
 
-% ---- 8. adaptive refinement history ----
+% ---------------------------------------------------------------------------
+function entry = fig08_refinement(S)
+% 8. adaptive refinement history
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 3.8);
 nr = numel(O.rounds);
 subplot(1, 2, 1);
@@ -181,9 +232,13 @@ semilogy(1:nr, max([O.rounds.conError], 1e-5), 'b-o', 1:nr, max([O.rounds.maxVio
 xlabel('refinement round'); ylabel('fraction of limit');
 legend({'surrogate constraint error', 'FEA constraint violation', '2% target'}, 'location', 'southwest', 'fontsize', 7);
 save_figure(fig, f('fig08_refinement.png'));
-figs(end + 1, :) = {'fig08_refinement.png', 'Adaptive refinement: FEA verified weight, surrogate error and violation per round (a value of zero is drawn at 1e-5).'};
+entry = {'fig08_refinement.png', 'Adaptive refinement: FEA verified weight, surrogate error and violation per round (a value of zero is drawn at 1e-5).'};
+end
 
-% ---- 9. optimal designs drawn to scale ----
+% ---------------------------------------------------------------------------
+function entry = fig09_optimal_truss(S)
+% 9. optimal designs drawn to scale
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(7, 6);
 finalA = O.rounds(end).A;
 designs = {finalA, sprintf('refined surrogate optimum, W = %.1f lb', O.rounds(end).Wfea); ...
@@ -196,15 +251,20 @@ for p = 1:2
     draw_truss(Truss, designs{p, 1}, abs(stress) / lim.sigma, designs{p, 2});
 end
 save_figure(fig, f('fig09_optimal_truss.png'));
-figs(end + 1, :) = {'fig09_optimal_truss.png', 'Optimal designs: line width proportional to area, colour = stress ratio.'};
+entry = {'fig09_optimal_truss.png', 'Optimal designs: line width proportional to area, colour = stress ratio.'};
+end
 
-% ---- 10. bar chart of optimal areas ----
+% ---------------------------------------------------------------------------
+function entry = fig10_area_comparison(S)
+% 10. bar chart of optimal areas
+[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
 fig = new_figure(6.5, 3);
 globalA = O.refineStart;
+finalA = O.rounds(end).A;
 bar(1:10, [globalA; finalA; O.ref.A]', 'grouped');
 xlabel('bar number'); ylabel('area (in^2)');
 legend({'global surrogate optimum', 'refined surrogate optimum', 'direct FEA optimum'}, 'location', 'northeast');
 title('Optimal bar areas');
 save_figure(fig, f('fig10_area_comparison.png'));
-figs(end + 1, :) = {'fig10_area_comparison.png', 'Optimal areas: global surrogate, refined surrogate and direct FEA optima.'};
+entry = {'fig10_area_comparison.png', 'Optimal areas: global surrogate, refined surrogate and direct FEA optima.'};
 end

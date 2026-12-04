@@ -18,9 +18,11 @@ if is_octave()
     addpath(fullfile(root, 'compat'));
     % With no screen (e.g. a cloud test machine) Octave can only draw
     % figures through gnuplot
-    if isempty(getenv('DISPLAY')) && any(strcmp(available_graphics_toolkits(), 'gnuplot'))
+    % (Octave-only functions are called through feval so other runtimes
+    % never have to resolve their names)
+    if isempty(getenv('DISPLAY')) && any(strcmp(feval('available_graphics_toolkits'), 'gnuplot'))
         warning('off', 'Octave:gnuplot-graphics');
-        graphics_toolkit('gnuplot');
+        feval('graphics_toolkit', 'gnuplot');
     end
 end
 end

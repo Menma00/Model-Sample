@@ -27,9 +27,9 @@ function results = run_builtin(fun, starts, startLabels, lb, ub, Truss, lim, lab
 %             A, Wpred, calls, time, verify, hist, note)
 
 isOctave = is_octave();
-hasFmincon = ~isOctave && exist('fmincon', 'file') == 2 && license('test', 'Optimization_Toolbox');
-hasGA = ~isOctave && exist('ga', 'file') == 2 && license('test', 'GADS_Toolbox');
-hasSqp = isOctave && exist('sqp', 'file') == 2;
+hasFmincon = ~isOctave && has_solver('fmincon', 'Optimization_Toolbox');
+hasGA = ~isOctave && has_solver('ga', 'GADS_Toolbox');
+hasSqp = isOctave && has_solver('sqp', '');
 
 if ~hasFmincon
     fprintf('  NOTE: fmincon not available (needs MATLAB Optimization Toolbox): skipped.\n');
@@ -68,7 +68,7 @@ for k = 1:size(starts, 1)
         h = @(x) -constraints(x')';
         track_start(10, penOption);
         tic;
-        [x, fval, info] = sqp(x0', f, [], h, lb', ub', 500, 1e-10);
+        [x, fval, info] = feval('sqp', x0', f, [], h, lb', ub', 500, 1e-10);
         results = add_result(results, 'sqp (Octave substitute, not fmincon)', label, x0, sl, x', ...
                              toc, track_stop(), fun, Truss, lim, sprintf('info %d', info));
     end
@@ -88,12 +88,26 @@ if useGA && hasGA
     track_start(10, penOption);
     tic;
     [x, fval, flag] = ga(objective, 10, [], [], [], [], lb, ub, constraints, opts);
-    results = add_result(results, 'ga', label, NaN(1, 10), 'random', x, ...
+    results = add_result(results, 'ga', label, nan(1, 10), 'random', x, ...
                          toc, track_stop(), fun, Truss, lim, sprintf('exitflag %d', flag));
 end
 end
 
 % ---------------------------------------------------------------------------
+function tf = has_solver(name, licenseName)
+% true when the solver can be called: it exists as a file or a built in
+% (MATLAB toolbox solvers are files; RunMat provides them as built ins)
+% and, where MATLAB's license check exists, its toolbox is licensed
+tf = any(exist(name) == [2, 3, 5, 6]);
+if tf && ~isempty(licenseName)
+    try
+        tf = feval('license', 'test', licenseName) ~= 0;
+    catch
+        tf = true;      % no license function (e.g. RunMat): nothing to check
+    end
+end
+end
+
 function F = objective_only(A, fun)
 % weight / 1000, the first output of the lecture format problem
 [F, G, H] = fun(A);
@@ -114,7 +128,7 @@ end
 
 function results = add_result(results, method, label, x0, startLabel, x, t, hist, fun, Truss, lim, note)
 % store one solver run (verified with the FEA) at the end of results
-r = make_result(method, label, x0, startLabel, x, NaN, fun, numel(hist.P), t, hist, Truss, lim, note);
+r = make_result(method, label, x0, startLabel, x, nan, fun, numel(hist.P), t, hist, Truss, lim, note);
 if isempty(results)
     results = r;
 else

@@ -1,0 +1,12 @@
+# Project file for the RunMat runtime (ignored by MATLAB and Octave).
+# Lists the folders that hold functions so RunMat can find them.
+# compat/ is left out on purpose: it only holds Octave shims.
+[package]
+name = "truss_sizing"
+version = "1.0.0"
+
+[sources]
+roots = ["src", "lecture", "tests"]
+
+[entrypoints.main]
+path = "run_all"

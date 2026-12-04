@@ -122,7 +122,7 @@ function [items]=fit_items(nx,no)
     items=zeros(nx*no,nx);
     k=1;
     A=zeros(1,nx);
-    for (e=1:no)
+    for e = 1:no
         v=3;
         
         A(:,:)=0;

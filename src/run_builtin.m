@@ -26,7 +26,7 @@ function results = run_builtin(fun, starts, startLabels, lb, ub, Truss, lim, lab
 %   results : struct array like run_lecture_methods (method, problem, start,
 %             A, Wpred, calls, time, verify, hist, note)
 
-isOctave = exist('OCTAVE_VERSION', 'builtin') ~= 0;
+isOctave = is_octave();
 hasFmincon = ~isOctave && exist('fmincon', 'file') == 2 && license('test', 'Optimization_Toolbox');
 hasGA = ~isOctave && exist('ga', 'file') == 2 && license('test', 'GADS_Toolbox');
 hasSqp = isOctave && exist('sqp', 'file') == 2;

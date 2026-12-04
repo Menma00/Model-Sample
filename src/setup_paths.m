@@ -6,7 +6,7 @@ function root = setup_paths()
 % Output: root, the project root folder.
 
 root = fileparts(fileparts(mfilename('fullpath')));
-if exist('OCTAVE_VERSION', 'builtin')
+if is_octave()
     % lecture/gradient.m deliberately shares its name with a built in
     % function; hide Octave's warning about that
     warning('off', 'Octave:shadowed-function');
@@ -14,7 +14,7 @@ end
 addpath(fullfile(root, 'lecture'));
 addpath(fullfile(root, 'src'));
 addpath(fullfile(root, 'tests'));
-if exist('OCTAVE_VERSION', 'builtin')
+if is_octave()
     addpath(fullfile(root, 'compat'));
     % With no screen (e.g. a cloud test machine) Octave can only draw
     % figures through gnuplot

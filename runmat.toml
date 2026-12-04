@@ -1,12 +1,16 @@
 # Project file for the RunMat runtime (ignored by MATLAB and Octave).
-# Lists the folders that hold functions so RunMat can find them.
+# Lists the folders RunMat indexes before running. Only src/ is listed:
+# RunMat parses every file in a listed folder, and some supplied lecture
+# files (fea.m, myfit.m, not used by run_all) use for-loop syntax RunMat
+# cannot parse. lecture/ and tests/ are still added at run time by
+# setup_paths, so the lecture functions run_all needs are found then.
 # compat/ is left out on purpose: it only holds Octave shims.
 [package]
 name = "truss_sizing"
 version = "1.0.0"
 
 [sources]
-roots = ["src", "lecture", "tests"]
+roots = ["src"]
 
 [entrypoints.main]
 path = "run_all"

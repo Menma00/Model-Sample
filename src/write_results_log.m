@@ -8,8 +8,8 @@ resultsDir = fullfile(root, 'results');
 fid = fopen(fullfile(resultsDir, 'results_log.md'), 'w');
 
 fprintf(fid, '# Results log: ENM7005B 10 bar truss sizing\n\n');
-if exist('OCTAVE_VERSION', 'builtin')
-    env = sprintf('GNU Octave %s (development run; final numbers come from MATLAB)', OCTAVE_VERSION);
+if is_octave()
+    env = sprintf('GNU Octave %s (development run; final numbers come from MATLAB)', version);
 else
     env = sprintf('MATLAB %s', version);
 end

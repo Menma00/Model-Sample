@@ -69,9 +69,9 @@ Our UB digits 0047 give A = 1.0 and B = 1.0, so the loads are 100 000 lb down an
 | Model | Validation R² (average) | Meaning |
 |---|---|---|
 | quadratic in 1/A | about 0.92 | good: explains about 92% of the variation in new data |
-| linear in 1/A | about 0.63 | too simple |
+| linear in 1/A | about 0.68 | too simple |
 | quadratic in A | about 0.1 | useless, and worse on new data than on training data (overfitting) |
-| linear in A | about 0.17 | useless |
+| linear in A | about 0.18 | useless |
 
 * **R²**: fraction of the variation the model explains (1 = perfect).
 * **Adjusted R²**: R² with a penalty for using many terms, so adding useless terms does not look like an improvement.
@@ -117,7 +117,7 @@ Our UB digits 0047 give A = 1.0 and B = 1.0, so the loads are 100 000 lb down an
 
 **Penalty function (lecture `opt_obj.m`).** The lecture methods cannot handle constraints directly, so we add a "fine" for breaking a limit: penalised value = weight/1000 + 1000 × Σ (2 × violation)². No fine when everything is within limits. We made every constraint dimensionless (e.g. stress ÷ 25 000 − 1) so one fine weight suits them all. With weight 1000, being 1% over a limit costs as much as about 400 lb, so the optimiser takes limits seriously.
 
-* *Sensitivity check:* a smaller fine (100) gives a slightly lighter but slightly unsafe answer; a bigger fine (10 000) gives a safe but slightly heavier one. A penalty answer always sits just outside the limits, because a tiny violation costs almost nothing.
+* *Sensitivity check:* a smaller fine (100) gives a slightly lighter but slightly unsafe answer (0.5% over). A bigger fine (10 000) gave a heavier answer that was still 1.2% over a stress limit: the fine became so steep that the optimiser stopped early, and the remaining error came from the model, not the penalty. A penalty answer always sits just outside the limits, because a tiny violation costs almost nothing.
 
 **Methods compared.**
 * **Steepest descent (`gradient.m`)**: go downhill, line search, repeat. It gets stuck zigzagging across the constraint boundary. Starting from all bars equal, its first step keeps all equal-length bars equal, so the 1D method makes no difference to its answer.
@@ -125,7 +125,7 @@ Our UB digits 0047 give A = 1.0 and B = 1.0, so the loads are 100 000 lb down an
 * **Hooke-Jeeves (`hj.m`)**: tries small steps up and down in each variable and halves the step when nothing helps. Simple and robust but uses many calls. Its first step is alpha × accuracy, so alpha was set to 1000 to start with a 1 in² step.
 * **Simplex (`simplex.m`)**: lecture version of Nelder-Mead. Its reflection step is tiny (5 × accuracy), so it hardly moves and stops early.
 
-**Built-in MATLAB solvers.** `fmincon` handles constraints exactly and uses gradients, so it reaches the true optimum with roughly ten times fewer evaluations than the penalty methods. `ga` (genetic algorithm) searches globally but needs many evaluations, so it is only run on the cheap surrogate. `fminsearch` is MATLAB's Nelder-Mead run on the same penalty function, a like-for-like comparison with the lecture methods. During development in Octave (which has no `fmincon`), `sqp` was used as a stand-in and is clearly labelled as such.
+**Built-in MATLAB solvers.** `fmincon` handles constraints exactly and uses gradients, so it reaches the true optimum with roughly ten times fewer evaluations than the penalty methods. `ga` (genetic algorithm) searches globally but needs many evaluations, so it is only run on the cheap surrogate, and only when the Global Optimization Toolbox is installed (it was not in the final MATLAB run). `fminsearch` is MATLAB's Nelder-Mead run on the same penalty function, a like-for-like comparison with the lecture methods. During development in Octave (which has no `fmincon`), `sqp` was used as a stand-in and is clearly labelled as such.
 
 **Viva questions.**
 * *Why does fmincon need fewer calls?* It uses slope information and treats the limits as limits, not fines.
@@ -136,14 +136,14 @@ Our UB digits 0047 give A = 1.0 and B = 1.0, so the loads are 100 000 lb down an
 
 ## 6. Why the first surrogate optimum failed, and the fix (adaptive refinement)
 
-**What happened.** Most optimisers on the global model found designs of about 1 900 to 2 700 lb, which the model said were safe. The FEA showed they bend about three times too much. The model's typical error (tens of thousands of psi) is small compared with the huge stresses in very thin bars (millions of psi), so R² looks good, but it is as large as the 25 000 psi limit itself. The optimiser looks for the lightest design the model believes is safe, so it is drawn straight to the places where the model is too optimistic.
+**What happened.** Most optimisers on the global model found designs of about 1 750 to 3 500 lb, which the model said were safe. The FEA showed they bend about three times too much (3 to 3.4 times the limit). The model's typical error (tens of thousands of psi) is small compared with the huge stresses in very thin bars (millions of psi), so R² looks good, but it is as large as the 25 000 psi limit itself. The optimiser looks for the lightest design the model believes is safe, so it is drawn straight to the places where the model is too optimistic.
 
 **The fix: zoom in.** Around the current best design, draw a box (each area may go from 2/3 of its value to double), run 150 new FEA points inside it, fit a new local model on the points inside the box, optimise inside the box, check with the FEA, and repeat with a new box around the new answer. This is a "trust region": only trust the model where it has been fitted locally.
 
-**Result.** Each round the design gets closer. After 3 rounds it is about 7% too heavy, because the box only lets each bar shrink by a factor of 1.5 per round, and some bars need to go from about 2 in² to 0.05 in². After 10 rounds it is within about 0.8% of the FEA optimum, and optimising the final local model carefully gives about 4 470 lb, within 0.5%. Stopping rule: the model's error at the answer is under 2% **and** no bar is being held back by the edge of the box.
+**Result.** Each round the design gets closer. After 3 rounds it is about 13% too heavy, because the box only lets each bar shrink by a factor of 1.5 per round, and some bars need to go from about 2 in² to 0.05 in². After 10 rounds it is within about 1% of the FEA optimum (4 490 lb against 4 448 lb), with every limit met. Stopping rule: the model's error at the answer is under 2% **and** no bar is being held back by the edge of the box.
 
 **Viva questions.**
-* *Is the surrogate worth it for this problem?* Honestly, not much: one FEA run takes about a millisecond, so optimising directly on the FEA is quick and exact. The surrogate route used 1 900 FEA runs, more than the roughly 1 500 that `fmincon`/`sqp` needs directly on the FEA. Surrogates pay off when each analysis takes minutes or hours.
+* *Is the surrogate worth it for this problem?* Honestly, not much: one FEA run takes about a millisecond, so optimising directly on the FEA is quick and exact. The surrogate route used 1 900 FEA runs, more than the 1 300 to 1 800 that `fmincon` needs directly on the FEA. Surrogates pay off when each analysis takes minutes or hours.
 * *What would you improve?* Let the box grow when the answer hits its edge; model the bar forces instead of stresses (smoother); use a more flexible model such as Kriging.
 
 ---

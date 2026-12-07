@@ -13,36 +13,42 @@ run,problem,method,start
 12,global surrogate,powell + golden,all 20
 13,global surrogate,hj (Hooke-Jeeves),all 20
 14,global surrogate,simplex,all 20
-15,global surrogate,sqp (Octave substitute, not fmincon),all 10
-16,global surrogate,fminsearch (penalty),all 10
-17,global surrogate,sqp (Octave substitute, not fmincon),all 20
-18,global surrogate,fminsearch (penalty),all 20
-19,refined surrogate,gradient + parabolic (own),box top
-20,refined surrogate,gradient + golden,box top
-21,refined surrogate,gradient + halfinterval,box top
-22,refined surrogate,powell + parabolic (own),box top
-23,refined surrogate,powell + golden,box top
-24,refined surrogate,hj (Hooke-Jeeves),box top
-25,refined surrogate,simplex,box top
-26,refined surrogate,gradient + parabolic (own),box mid
-27,refined surrogate,gradient + golden,box mid
-28,refined surrogate,gradient + halfinterval,box mid
-29,refined surrogate,powell + parabolic (own),box mid
-30,refined surrogate,powell + golden,box mid
-31,refined surrogate,hj (Hooke-Jeeves),box mid
-32,refined surrogate,simplex,box mid
-33,refined surrogate,sqp (Octave substitute, not fmincon),box top
-34,refined surrogate,fminsearch (penalty),box top
-35,refined surrogate,sqp (Octave substitute, not fmincon),box mid
-36,refined surrogate,fminsearch (penalty),box mid
-37,direct FEA,gradient + parabolic (own),all 10
-38,direct FEA,gradient + golden,all 10
-39,direct FEA,gradient + halfinterval,all 10
-40,direct FEA,powell + parabolic (own),all 10
-41,direct FEA,powell + golden,all 10
-42,direct FEA,hj (Hooke-Jeeves),all 10
-43,direct FEA,simplex,all 10
-44,direct FEA,sqp (Octave substitute, not fmincon),all 10
-45,direct FEA,fminsearch (penalty),all 10
-46,direct FEA,sqp (Octave substitute, not fmincon),all 20
-47,direct FEA,fminsearch (penalty),all 20
+15,global surrogate,fmincon sqp,all 10
+16,global surrogate,fmincon interior-point,all 10
+17,global surrogate,fminsearch (penalty),all 10
+18,global surrogate,fmincon sqp,all 20
+19,global surrogate,fmincon interior-point,all 20
+20,global surrogate,fminsearch (penalty),all 20
+21,refined surrogate,gradient + parabolic (own),box top
+22,refined surrogate,gradient + golden,box top
+23,refined surrogate,gradient + halfinterval,box top
+24,refined surrogate,powell + parabolic (own),box top
+25,refined surrogate,powell + golden,box top
+26,refined surrogate,hj (Hooke-Jeeves),box top
+27,refined surrogate,simplex,box top
+28,refined surrogate,gradient + parabolic (own),box mid
+29,refined surrogate,gradient + golden,box mid
+30,refined surrogate,gradient + halfinterval,box mid
+31,refined surrogate,powell + parabolic (own),box mid
+32,refined surrogate,powell + golden,box mid
+33,refined surrogate,hj (Hooke-Jeeves),box mid
+34,refined surrogate,simplex,box mid
+35,refined surrogate,fmincon sqp,box top
+36,refined surrogate,fmincon interior-point,box top
+37,refined surrogate,fminsearch (penalty),box top
+38,refined surrogate,fmincon sqp,box mid
+39,refined surrogate,fmincon interior-point,box mid
+40,refined surrogate,fminsearch (penalty),box mid
+41,direct FEA,gradient + parabolic (own),all 10
+42,direct FEA,gradient + golden,all 10
+43,direct FEA,gradient + halfinterval,all 10
+44,direct FEA,powell + parabolic (own),all 10
+45,direct FEA,powell + golden,all 10
+46,direct FEA,hj (Hooke-Jeeves),all 10
+47,direct FEA,simplex,all 10
+48,direct FEA,fmincon sqp,all 10
+49,direct FEA,fmincon interior-point,all 10
+50,direct FEA,fminsearch (penalty),all 10
+51,direct FEA,fmincon sqp,all 20
+52,direct FEA,fmincon interior-point,all 20
+53,direct FEA,fminsearch (penalty),all 20

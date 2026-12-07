@@ -6,6 +6,10 @@ function r = make_result(method, problem, x0, startLabel, A, P, fun, calls, t, h
 %   x0 start point, A final design, P final penalised value (NaN if none)
 %   fun  : the problem function the optimiser used (gives predicted W, G)
 %   calls: problem function evaluations, t: run time (s), hist: history
+%   Only hist.best (best penalised value after each evaluation, used for
+%   the convergence plot) is kept: the full per-evaluation history of
+%   every run made the results tens of MB, beyond what RunMat can pass
+%   to a function handle.
 [F, G] = fun(A);
 r.method = method;
 r.problem = problem;
@@ -18,7 +22,7 @@ r.gmaxPred = max(G(1:18));
 r.calls = calls;
 r.time = t;
 r.verify = verify_design(A, Truss, lim);
-r.hist = hist;
+r.hist = struct('best', hist.best);
 r.note = note;
 fprintf('  %-36s start %-8s: W_pred %8.1f  W_FEA %8.1f  viol %6.3f  calls %6d  %6.1fs\n', ...
         method, startLabel, r.Wpred, r.verify.W, r.verify.maxViol, calls, t);

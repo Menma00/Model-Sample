@@ -12,12 +12,24 @@ S.O = O;
 S.f = @(name) fullfile(resultsDir, name);
 S.names = output_names();
 
-makers = {@fig01_geometry, @fig02_doe_histograms, @fig03_doe_scatter, @fig04_pred_vs_actual, @fig05_residuals, ...
-          @fig06_convergence_1d, @fig07_convergence_nd, @fig08_refinement, @fig09_optimal_truss, @fig10_area_comparison};
 figs = {};
-for k = 1:numel(makers)
+for k = 1:10
+    % direct calls (not function handles) so the large inputs are passed
+    % as ordinary arguments in every runtime
     try
-        figs(end + 1, :) = makers{k}(S);
+        switch k
+            case 1,  entry = fig01_geometry(S);
+            case 2,  entry = fig02_doe_histograms(S);
+            case 3,  entry = fig03_doe_scatter(S);
+            case 4,  entry = fig04_pred_vs_actual(S);
+            case 5,  entry = fig05_residuals(S);
+            case 6,  entry = fig06_convergence_1d(S);
+            case 7,  entry = fig07_convergence_nd(S);
+            case 8,  entry = fig08_refinement(S);
+            case 9,  entry = fig09_optimal_truss(S);
+            case 10, entry = fig10_area_comparison(S);
+        end
+        figs(end + 1, :) = entry;
     catch err
         fprintf('  NOTE: figure %d skipped: %s\n', k, err.message);
         close('all');

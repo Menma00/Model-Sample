@@ -36,8 +36,13 @@ iStart = find(strcmp({O.resG.method}, 'powell + parabolic (own)') & strcmp({O.re
 O.refineStart = O.resG(iStart).A;
 set_seed(2);
 maxRounds = 10;
-[O.rounds, modelFinal, boxLim, O.Aall, O.Yall] = adaptive_refine(O.refineStart, M.At, M.Yt, ...
+% (outputs go to plain variables first: RunMat cannot yet assign several
+% outputs straight into struct fields when inputs are struct fields too)
+[rounds, modelFinal, boxLim, Aall, Yall] = adaptive_refine(O.refineStart, M.At, M.Yt, ...
     Truss, lim, opt, maxRounds, 150, 0.02);
+O.rounds = rounds;
+O.Aall = Aall;
+O.Yall = Yall;
 O.boxLim = boxLim;
 O.modelFinal = modelFinal;
 O.nFeaSurrogate = size(O.Aall, 1) + size(M.Av, 1);   % FEA runs behind the surrogate

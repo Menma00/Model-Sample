@@ -7,8 +7,13 @@ function B = stage_1d(resultsDir)
 
 opt1.accuracy = 1e-4;
 [B.res1, B.hist1] = run_1d_benchmark(@fun1, 0, 1, 2, opt1);
-[fun, x0, s, B.tStar2, opt2] = truss_line_problem();
-[B.res2, B.hist2] = run_1d_benchmark(fun, x0, s, B.tStar2, opt2);
+% (plain variables first: RunMat cannot yet assign several outputs
+% straight into struct fields when an input is a struct field too)
+[fun, x0, s, tStar2, opt2] = truss_line_problem();
+[res2, hist2] = run_1d_benchmark(fun, x0, s, tStar2, opt2);
+B.tStar2 = tStar2;
+B.res2 = res2;
+B.hist2 = hist2;
 B.tStar1 = 2;
 
 fprintf('\n  fun1 (minimum at x = 2):\n');

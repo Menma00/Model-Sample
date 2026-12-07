@@ -28,7 +28,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig01_geometry(S)
 % 1. truss geometry
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(6.5, 3.6);
 hold on;
 for e = 1:size(Truss.Elements, 1)
@@ -61,7 +61,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig02_doe_histograms(S)
 % 2. DoE coverage: histogram of log10(A) per variable
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 3.6);
 edges = linspace(log10(lim.Amin), log10(lim.Amax), 11);
 for j = 1:10
@@ -83,7 +83,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig03_doe_scatter(S)
 % 3. DoE coverage: pairwise scatter
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 2.6);
 pairs = [1, 2; 3, 4; 5, 6];
 for p = 1:3
@@ -101,7 +101,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig04_pred_vs_actual(S)
 % 4. predicted vs actual on the validation set: 1/A vs A
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 6);
 groups = {1:10, 'stress', 'ksi', 1e-3; 11:18, 'displacement', 'in', 1};   % stress plotted in ksi
 cols = [1, 3];                     % variants: 1/A order 2 and A order 2
@@ -130,7 +130,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig05_residuals(S)
 % 5. residuals of the worst 1/A order 2 model
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 [worstR2, worst] = min(M.R2val(1, :));
 Yhat = predict_model(M.models{1}, M.Av);
 res = M.Yv(:, worst) - Yhat(:, worst);
@@ -159,7 +159,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig06_convergence_1d(S)
 % 6. 1D convergence: error of best point vs function calls
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 3.4);
 probs = {B.hist1, B.tStar1, 'lecture fun1 (x* = 2)'; B.hist2, B.tStar2, 'truss line search'};
 styles = {'r-o', 'b-s', 'g-^', 'm-d'};
@@ -192,7 +192,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig07_convergence_nd(S)
 % 7. nD convergence: best penalised objective vs calls
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 3.8);
 sets = {O.resG, 'all 10', 'global surrogate'; O.resD, 'all 10', 'direct FEA'};
 for p = 1:2
@@ -220,7 +220,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig08_refinement(S)
 % 8. adaptive refinement history
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 3.8);
 nr = numel(O.rounds);
 subplot(1, 2, 1);
@@ -238,7 +238,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig09_optimal_truss(S)
 % 9. optimal designs drawn to scale
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(7, 6);
 finalA = O.rounds(end).A;
 designs = {finalA, sprintf('refined surrogate optimum, W = %.1f lb', O.rounds(end).Wfea); ...
@@ -257,7 +257,7 @@ end
 % ---------------------------------------------------------------------------
 function entry = fig10_area_comparison(S)
 % 10. bar chart of optimal areas
-[Truss, lim, M, B, O, f, names] = deal(S.Truss, S.lim, S.M, S.B, S.O, S.f, S.names);
+Truss = S.Truss; lim = S.lim; M = S.M; B = S.B; O = S.O; f = S.f; names = S.names;
 fig = new_figure(6.5, 3);
 globalA = O.refineStart;
 finalA = O.rounds(end).A;

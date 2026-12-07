@@ -1,3 +1,4 @@
+function run_all()
 % RUN_ALL  Regenerate every result, table and figure of the ENM7005B
 % truss coursework in one call. Runs in MATLAB R2021a+ and GNU Octave.
 %
@@ -10,8 +11,11 @@
 %
 % Outputs go to results/. Built in toolbox solvers are skipped with a note
 % when their toolbox is not installed.
+% run_all is a function (call it as before: run_all) so its large
+% intermediate results are not left in the workspace afterwards; RunMat
+% packages the workspace with every run and refuses packages over 64 MB.
 
-clear; close all; clc;
+close all; clc;
 addpath(fullfile(fileparts(mfilename('fullpath')), 'src'));
 root = setup_paths();
 resultsDir = fullfile(root, 'results');
@@ -46,3 +50,4 @@ fprintf('\n===== Stage 6: results log =====\n');
 runTime = toc(tAll);
 write_results_log(root, Truss, lim, M, B, O, figs, runTime);
 fprintf('  results/results_log.md written. Total time %.0f s\n', runTime);
+end

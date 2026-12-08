@@ -1,0 +1,54 @@
+run,problem,method,start
+1,global surrogate,gradient + parabolic (own),all 10
+2,global surrogate,gradient + golden,all 10
+3,global surrogate,gradient + halfinterval,all 10
+4,global surrogate,powell + parabolic (own),all 10
+5,global surrogate,powell + golden,all 10
+6,global surrogate,hj (Hooke-Jeeves),all 10
+7,global surrogate,simplex,all 10
+8,global surrogate,gradient + parabolic (own),all 20
+9,global surrogate,gradient + golden,all 20
+10,global surrogate,gradient + halfinterval,all 20
+11,global surrogate,powell + parabolic (own),all 20
+12,global surrogate,powell + golden,all 20
+13,global surrogate,hj (Hooke-Jeeves),all 20
+14,global surrogate,simplex,all 20
+15,global surrogate,fmincon sqp,all 10
+16,global surrogate,fmincon interior-point,all 10
+17,global surrogate,fminsearch (penalty),all 10
+18,global surrogate,fmincon sqp,all 20
+19,global surrogate,fmincon interior-point,all 20
+20,global surrogate,fminsearch (penalty),all 20
+21,refined surrogate,gradient + parabolic (own),box top
+22,refined surrogate,gradient + golden,box top
+23,refined surrogate,gradient + halfinterval,box top
+24,refined surrogate,powell + parabolic (own),box top
+25,refined surrogate,powell + golden,box top
+26,refined surrogate,hj (Hooke-Jeeves),box top
+27,refined surrogate,simplex,box top
+28,refined surrogate,gradient + parabolic (own),box mid
+29,refined surrogate,gradient + golden,box mid
+30,refined surrogate,gradient + halfinterval,box mid
+31,refined surrogate,powell + parabolic (own),box mid
+32,refined surrogate,powell + golden,box mid
+33,refined surrogate,hj (Hooke-Jeeves),box mid
+34,refined surrogate,simplex,box mid
+35,refined surrogate,fmincon sqp,box top
+36,refined surrogate,fmincon interior-point,box top
+37,refined surrogate,fminsearch (penalty),box top
+38,refined surrogate,fmincon sqp,box mid
+39,refined surrogate,fmincon interior-point,box mid
+40,refined surrogate,fminsearch (penalty),box mid
+41,direct FEA,gradient + parabolic (own),all 10
+42,direct FEA,gradient + golden,all 10
+43,direct FEA,gradient + halfinterval,all 10
+44,direct FEA,powell + parabolic (own),all 10
+45,direct FEA,powell + golden,all 10
+46,direct FEA,hj (Hooke-Jeeves),all 10
+47,direct FEA,simplex,all 10
+48,direct FEA,fmincon sqp,all 10
+49,direct FEA,fmincon interior-point,all 10
+50,direct FEA,fminsearch (penalty),all 10
+51,direct FEA,fmincon sqp,all 20
+52,direct FEA,fmincon interior-point,all 20
+53,direct FEA,fminsearch (penalty),all 20
